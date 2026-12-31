@@ -31,10 +31,28 @@
   const toast = $('#toast'); let tt;
   const say = m => { if (!toast) return; toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2200); };
 
-  // ---- header + mobile bar
+  // ---- header, mobile bar, mobile menu
   const hdr = $('.hdr'), bar = $('#mbar');
-  const onScroll = () => { const y = scrollY; hdr && hdr.classList.toggle('scrolled', y > 24); bar && bar.classList.toggle('on', y > innerHeight * .5); };
+  const onScroll = () => { const y = scrollY; hdr && hdr.classList.toggle('scrolled', y > 24); bar && bar.classList.toggle('on', y > innerHeight * .45); };
   addEventListener('scroll', onScroll, { passive: true }); requestAnimationFrame(onScroll);
+  const menuBtn = $('.menu-btn'), menu = $('#menu');
+  if (menuBtn && menu) {
+    const setOpen = open => {
+      menu.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', open);
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (!open) menuBtn.focus();
+    };
+    menuBtn.addEventListener('click', () => setOpen(menu.hidden));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setOpen(false); });
+    menu.addEventListener('click', e => { if (e.target === menu) setOpen(false); });
+  }
+  [['f-name', 'e-name', 'Please add your name.'], ['f-place', 'e-place', 'Please add an address or neighborhood.'], ['f-job', 'e-job', 'Please choose a type of job.']].forEach(([id, eid, msg]) => {
+    const el = document.getElementById(id), er = document.getElementById(eid); if (!el || !er) return;
+    el.addEventListener('blur', () => { const bad = !el.value.trim(); el.setAttribute('aria-invalid', bad); er.textContent = bad ? msg : ''; });
+  });
 
   // ---- reveals
   const rv = $$('.rv');
